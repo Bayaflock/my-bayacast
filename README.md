@@ -64,3 +64,6 @@ npm run check && npm test        # the test needs Chrome, or CHROMIUM=/path/to/c
 [AGPL-3.0](LICENSE). If you run a changed copy for others, you must offer them its source code. The names and the bird are not part of the licence, see [NAME.md](NAME.md). Optional paid add-ons on bayaflock.com are planned; they are separate and not open source.
 
 BayaCast comes without any warranty. You are responsible for your posts, your accounts and the bills of the services you connect. It is independent and not endorsed by the companies named here.
+
+Installed for me.
+
