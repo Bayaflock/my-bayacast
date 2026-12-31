@@ -6,7 +6,7 @@ import { check, newSecret } from './totp';
 // setup: the setup code was right, nobody owns this BayaCast yet
 // half: the passkey was right   lost: may add a new passkey   full: signed in
 type Stage = 'setup' | 'half' | 'lost' | 'full';
-type Session = { hash: string; stage: Stage; challenge: string | null; secret: string | null; proved_at: number; made_at: number; ends_at: number };
+export type Session = { hash: string; stage: Stage; challenge: string | null; secret: string | null; proved_at: number; made_at: number; ends_at: number };
 type Owner = { user_handle: string; totp: string | null; totp_step: number; ready: number; codes_seen: number };
 type Passkey = { id: string; public_key: string; counter: number; transports: string };
 
@@ -121,7 +121,7 @@ export async function auth(req: Request, env: Env, path: string): Promise<Respon
       if (!v?.verified) throw new Fail(400, 'The passkey could not be saved. Please try again.');
       const c = v.registrationInfo.credential;
       const saved = await env.DB.prepare("INSERT INTO passkeys (id, public_key, counter, transports, label, made_at) SELECT ?, ?, ?, ?, ?, ? WHERE ? <> 'setup' OR NOT EXISTS (SELECT 1 FROM owner WHERE ready = 1)")
-        .bind(c.id, b64(c.publicKey), c.counter, JSON.stringify(c.transports ?? []), device(req), now(), x.stage).run();
+        .bind(c.id, b64(c.publicKey), c.counter, JSON.stringify(c.transports ?? []), (b.response as RegistrationResponseJSON).authenticatorAttachment === 'cross-platform' ? 'Phone or security key' : device(req), now(), x.stage).run();
       if (!saved.meta.changes) throw new Fail(409, 'This BayaCast already has an owner.');
       // After a lost passkey the second step still follows.
       return json({ ok: true }, 200, x.stage === 'lost' ? { 'set-cookie': await open(req, env, 'half', x) } : {});

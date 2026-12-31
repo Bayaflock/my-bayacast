@@ -1,8 +1,10 @@
 import { auth, home, session, tidy } from './auth';
+import { deliver, tidyMedia } from './deliver';
 import { Fail, json } from './lib';
+import { posts } from './posts';
 
 export default {
-  async fetch(req, env): Promise<Response> {
+  async fetch(req, env, ctx): Promise<Response> {
     const url = new URL(req.url);
     try {
       if (!url.pathname.startsWith('/api/')) return await env.ASSETS.fetch(req);
@@ -19,6 +21,7 @@ export default {
       const s = await session(req, env);
       if (s?.stage !== 'full') throw new Fail(401, 'Please sign in.');
       if (path === 'home' && req.method === 'GET') return await home(env, s);
+      if (/^(posts|sends|media|accounts)(\/|$)/.test(path)) return await posts(req, env, ctx, s, path);
       throw new Fail(404, 'Not found.');
     } catch (e) {
       if (e instanceof Fail) return json({ error: e.message }, e.status);
@@ -27,5 +30,9 @@ export default {
       return json({ error: 'Something went wrong. Please try again.' }, 500);
     }
   },
-  async scheduled(_event, env): Promise<void> { await tidy(env); },
+  /** Every minute: send what is due. Once a day: tidy up. */
+  async scheduled(event, env): Promise<void> {
+    if (event.cron === '23 3 * * *') { await tidy(env); await tidyMedia(env); return; }
+    await deliver(env);
+  },
 } satisfies ExportedHandler<Env>;
