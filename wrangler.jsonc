@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "my-bayacast",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-29",
+  "workers_dev": true,
+  // Passkeys belong to one address, so there are no extra preview addresses.
+  "preview_urls": false,
+  "assets": { "directory": "./public/", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  // The install button makes the database and puts its own ID here.
+  "d1_databases": [{ "binding": "DB", "database_name": "bayacast", "database_id": "3b58b9b1-e27c-4a9b-9f90-6c24ae9dc75f", "migrations_dir": "migrations" }],
+  "ratelimits": [{ "name": "DOOR", "namespace_id": "4101", "simple": { "limit": 30, "period": 60 } }],
+  "triggers": { "crons": ["23 3 * * *"] },
+  "observability": { "enabled": true }
+}

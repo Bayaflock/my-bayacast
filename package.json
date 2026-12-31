@@ -1,0 +1,30 @@
+{
+  "name": "my-bayacast",
+  "version": "0.1.0",
+  "description": "Social media for one person, in your own Cloudflare account.",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler d1 migrations apply DB --local && wrangler dev",
+    "check": "wrangler types --strict-vars=false && tsc",
+    "test": "node tests/run.mjs",
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "^14.2.1"
+  },
+  "devDependencies": {
+    "@simplewebauthn/browser": "^14.2.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "DB": { "description": "Your database. It holds your sign-in now, and later your ideas and posts." },
+      "MASTER_KEY": { "description": "Locks the secrets in your database. Let your password manager make a password with **40 or more** characters and keep it there. If you change it later, your authenticator app and connected networks must be set up again." },
+      "SETUP_CODE": { "description": "Proves that this BayaCast is yours when you open it the first time. Choose **12 or more** characters and keep it in your password manager. It is also needed if you ever lose your passkey." }
+    }
+  }
+}
